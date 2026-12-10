@@ -2,7 +2,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-project(FlexRIC VERSION 3.0.0 LANGUAGES C)
+project(FlexRIC VERSION 3.0.0 LANGUAGES C CXX)
 
 if (CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_C_COMPILER_VERSION MATCHES "^11.*")
   message(FATAL_ERROR "\
@@ -289,6 +289,10 @@ message(STATUS "Selected GTP SM_ENCODING: ${SM_ENCODING_GTP}")
 set(SM_ENCODING_CCC "JSON" CACHE STRING "The CCC SM encoding to use")
 set_property(CACHE SM_ENCODING_CCC PROPERTY STRINGS "JSON")
 message(STATUS "Selected CCC SM_ENCODING: ${SM_ENCODING_CCC}")
+# SRS SM
+set(SM_ENCODING_SRS "PLAIN" CACHE STRING "The SRS SM encoding to use")
+set_property(CACHE SM_ENCODING_SRS PROPERTY STRINGS "PLAIN")
+message(STATUS "Selected SRS SM_ENCODING: ${SM_ENCODING_SRS}")
 
 #######
 ## Flatbuffer encoding
@@ -345,6 +349,7 @@ install(TARGETS gtp_sm DESTINATION ${CMAKE_INSTALL_LIBDIR}/flexric)
 install(TARGETS kpm_sm DESTINATION ${CMAKE_INSTALL_LIBDIR}/flexric)
 install(TARGETS rc_sm DESTINATION ${CMAKE_INSTALL_LIBDIR}/flexric)
 install(TARGETS ccc_sm DESTINATION ${CMAKE_INSTALL_LIBDIR}/flexric)
+install(TARGETS srs_sm DESTINATION ${CMAKE_INSTALL_LIBDIR}/flexric)
 
 #######
 ## Install globally nearRT-RIC
