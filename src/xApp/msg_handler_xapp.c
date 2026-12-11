@@ -22,6 +22,7 @@
 #include "lib/pending_events.h"
 
 #include "../sm/rlc_sm/rlc_sm_id.h"
+#include "../sm/srs_sm/srs_sm_id.h"
 
 static inline
 bool check_valid_msg_type(e2_msg_type_t msg_type)
@@ -224,7 +225,7 @@ sm_ind_data_t ind_sm_payload(ric_indication_t const* src)
 
   ric_indication_t const* src = &msg->u_msgs.ric_ind;
 
-  const uint16_t ran_func_id = src->ric_id.ran_func_id;  
+  const uint16_t ran_func_id = src->ric_id.ran_func_id;
 
   //printf("[xApp]: RIC_INDICATION RAN_FUNC_ID = %d\n", ran_func_id );
 
@@ -234,19 +235,20 @@ sm_ind_data_t ind_sm_payload(ric_indication_t const* src)
 
   msg_dispatch_t msg_disp = {.rd.type = INDICATION_MSG_AGENT_IF_ANS_V0 };
   msg_disp.rd.ind = sm->proc.on_indication(sm, &ind_data);
-  assert(msg_disp.rd.ind.type == MAC_STATS_V0 || msg_disp.rd.ind.type == RLC_STATS_V0 
-      || msg_disp.rd.ind.type == PDCP_STATS_V0 || msg_disp.rd.ind.type == SLICE_STATS_V0 
+  assert(msg_disp.rd.ind.type == MAC_STATS_V0 || msg_disp.rd.ind.type == RLC_STATS_V0
+      || msg_disp.rd.ind.type == PDCP_STATS_V0 || msg_disp.rd.ind.type == SLICE_STATS_V0
       || msg_disp.rd.ind.type == KPM_STATS_V3_0 || msg_disp.rd.ind.type == GTP_STATS_V0
-      || msg_disp.rd.ind.type == RAN_CTRL_STATS_V1_03 || msg_disp.rd.ind.type == CCC_STATS_V6);
-  
+      || msg_disp.rd.ind.type == RAN_CTRL_STATS_V1_03 || msg_disp.rd.ind.type == CCC_STATS_V6
+      || msg_disp.rd.ind.type == SRS_STATS_V0);
+
   act_proc_ans_t ans = find_act_proc(&xapp->act_proc, src->ric_id.ric_req_id);
 
   if(ans.ok == false){
-    printf("%s \n", ans.error); 
+    printf("%s \n", ans.error);
     printf("ric_req_id = %d not in the registry. Spuriosly can happen.\n",  src->ric_id.ric_req_id);
     free_sm_ag_if_rd(&msg_disp.rd);
   } else {
-   
+
    // Write to SQL DB
    write_db_xapp(&xapp->db, &ans.val.e2_node, &msg_disp.rd);
 

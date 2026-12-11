@@ -83,6 +83,7 @@ set(XAPP_SRC
   ../sm/tc_sm/ie/tc_data_ie.c
   ../sm/gtp_sm/ie/gtp_data_ie.c
   ../sm/ccc_sm/ie/ccc_data_ie.c
+  ../sm/srs_sm/ie/srs_data_ie.c
 
   )
 
