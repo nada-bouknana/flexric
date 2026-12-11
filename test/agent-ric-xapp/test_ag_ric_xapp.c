@@ -5,6 +5,7 @@
 #include "../../src/agent/e2_agent_api.h"
 #include "../../src/ric/near_ric_api.h"
 #include "../../src/xApp/e42_xapp_api.h"
+#include "../../src/sm/srs_sm/srs_sm_id.h"
 #include "../../src/sm/slice_sm/slice_sm_id.h"
 #include "../../src/sm/gtp_sm/gtp_sm_id.h"
 #include "../../src/sm/kpm_sm/kpm_sm_id_wrapper.h"
@@ -12,6 +13,7 @@
 #include "../../src/util/alg_ds/alg/defer.h"
 #include "../../src/util/time_now_us.h"
 
+#include "../rnd/fill_rnd_data_srs.h"
 #include "../rnd/fill_rnd_data_gtp.h"                  
 #include "../rnd/fill_rnd_data_tc.h"                  
 #include "../rnd/fill_rnd_data_mac.h"                  
@@ -177,9 +179,13 @@ static
 uint32_t sta_ric_id;
 
 static
+uint32_t srs_ric_id;
+
+
+static
 void free_aperiodic_subscription(uint32_t ric_req_id)
 {
-  assert(ric_req_id == sta_ric_id); 
+  assert(ric_req_id == sta_ric_id || ric_req_id == srs_ric_id);
   (void)ric_req_id;
 }
 
@@ -189,7 +195,7 @@ void* emulate_rrc_msg(void* ptr)
   (void)ptr;
   for(size_t i = 0; i < 1000; ++i){
     usleep(rand()%50);
-    rc_ind_data_t* d = calloc(1, sizeof(rc_ind_data_t)); 
+    rc_ind_data_t* d = calloc(1, sizeof(rc_ind_data_t));
     assert(d != NULL && "Memory exhausted");
     *d = fill_rnd_rc_ind_data();
     async_event_agent_api(sta_ric_id, d);
@@ -216,6 +222,44 @@ sm_ag_if_ans_t write_subs_rc(void const* data)
   sm_ag_if_ans_t ans = {.type = SUBS_OUTCOME_SM_AG_IF_ANS_V0};
   ans.subs_out.type = APERIODIC_SUBSCRIPTION_FLRC;
   ans.subs_out.aper.free_aper_subs = free_aperiodic_subscription;
+  return ans;
+}
+
+static
+void* emulate_srs_fapi_msg(void* ptr)
+{
+  (void)ptr;
+  for(size_t i = 0; i < 1000; ++i){
+    usleep(rand()%50);
+    srs_ind_data_t* d = calloc(1, sizeof(srs_ind_data_t));
+    assert(d != NULL && "Memory exhausted");
+    d->hdr = fill_rnd_srs_ind_hdr();
+    d->msg = fill_rnd_srs_ind_msg();
+    async_event_agent_api(srs_ric_id, d);
+    printf("Event for RIC Req ID %u generated\n", srs_ric_id);
+  }
+
+  return NULL;
+}
+
+static
+pthread_t t_srs_subs_ctrl;
+
+sm_ag_if_ans_t write_subs_srs(void const* data)
+{
+  assert(data != NULL);
+
+  wr_srs_sub_data_t* wr_srs = (wr_srs_sub_data_t*)data;
+
+  srs_ric_id = wr_srs->ric_req_id;
+
+  int srs = pthread_create(&t_srs_subs_ctrl, NULL, emulate_srs_fapi_msg, NULL);
+  assert(srs == 0);
+
+  sm_ag_if_ans_t ans = {.type = SUBS_OUTCOME_SM_AG_IF_ANS_V0};
+  ans.subs_out.type = APERIODIC_SUBSCRIPTION_FLRC;
+  ans.subs_out.aper.free_aper_subs = free_aperiodic_subscription;
+
   return ans;
 }
 
@@ -266,6 +310,22 @@ void sm_cb_gtp(sm_ag_if_rd_t const* rd)
   printf("GTP ind_msg latency = %ld μs\n", now - rd->ind.gtp.msg.tstamp);
   }
   ++cnt_gtp;
+}
+
+// static
+// int cnt_srs = 0;
+static
+void sm_cb_srs(sm_ag_if_rd_t const* rd)
+{
+  assert(rd != NULL);
+  assert(rd->type == INDICATION_MSG_AGENT_IF_ANS_V0);
+  assert(rd->ind.type == SRS_STATS_V0);
+
+  //if(cnt_srs % 128 == 0){
+  int64_t now = time_now_us();
+  printf("SRS ind_msg latency = %ld μs\n", now - rd->ind.srs.msg.tstamp);
+  //}
+  //++cnt_srs;
 }
 
 static
@@ -377,7 +437,8 @@ sm_io_ag_ran_t init_sm_io_ag_ran(void)
   dst.write_ctrl_tbl[RAN_CONTROL_CTRL_V1_03] = write_ctrl_rc;
 
   // WRITE: SUBSCRIPTION
-  dst.write_subs_tbl[RAN_CTRL_SUBS_V1_03] = write_subs_rc; 
+  dst.write_subs_tbl[RAN_CTRL_SUBS_V1_03] = write_subs_rc;
+  dst.write_subs_tbl[SRS_SUBS_V0] = write_subs_srs;
 
   return dst;
 }
@@ -480,28 +541,41 @@ int main(int argc, char *argv[])
   sm_ans_xapp_t h_5 = report_sm_xapp_api(&nodes.n[0].id, SM_RC_ID, &rc_sub, sm_cb_rc);
   assert(h_5.success);
 
+  // // // SRS Subscription
+  srs_sub_data_t srs_sub = {0};
+  defer({ free_srs_sub_data(&srs_sub); });
+
+  srs_sub.et = fill_rnd_srs_event_trigger();
+
+  // returns a handle
+  sm_ans_xapp_t h_6 = report_sm_xapp_api(&nodes.n[0].id, SM_SRS_ID, &srs_sub, sm_cb_srs);
+  assert(h_6.success == true);
+
   sleep(3);
-  
   rm_report_sm_xapp_api(h_1.u.handle);
   rm_report_sm_xapp_api(h_2.u.handle);
   rm_report_sm_xapp_api(h_3.u.handle);
   rm_report_sm_xapp_api(h_4.u.handle);
   rm_report_sm_xapp_api(h_5.u.handle);
+  rm_report_sm_xapp_api(h_6.u.handle);
+
 
   sleep(1);
 
   //Stop the xApp
   while(try_stop_xapp_api() == false)
-    usleep(1000);     
-
+    usleep(1000);
   // Stop the Agent
-  stop_agent_api();
+   stop_agent_api();
 
   // Stop the RIC
-  stop_near_ric_api();
+   stop_near_ric_api();
 
   int const rc = pthread_join(t, NULL);
   assert(rc == 0);
+
+  int const srs = pthread_join(t_srs_subs_ctrl,NULL);
+  assert(srs == 0);
 
   printf("Test communicating E2-Agent, Near-RIC and xApp run SUCCESSFULLY\n");
 }
