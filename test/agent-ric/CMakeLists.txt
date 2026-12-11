@@ -18,7 +18,8 @@ endif()
 #############################
 
 add_executable(test_near_ric 
-  test_near_ric.c 
+  test_near_ric.c
+  ../rnd/fill_rnd_data_srs.c
   ../rnd/fill_rnd_data_gtp.c  
   ../rnd/fill_rnd_data_tc.c                  
   ../rnd/fill_rnd_data_mac.c  
@@ -30,6 +31,7 @@ add_executable(test_near_ric
   ../rnd/fill_rnd_data_e2_setup_req.c 
   ${KPM_SRC} 
   ../../src/sm/rc_sm/ie/rc_data_ie.c
+  ../../src/sm/srs_sm/ie/srs_data_ie.c
   ../../src/util/conversions.c
   )
 
