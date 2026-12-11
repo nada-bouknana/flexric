@@ -12,13 +12,15 @@
 #include "../../gtp_sm/ie/gtp_data_ie.h"
 #include "../../kpm_sm/kpm_data_ie_wrapper.h"
 #include "../../ccc_sm/ie/ccc_data_ie.h"
+#include "../../srs_sm/ie/srs_data_ie.h"
+
 #include <assert.h>
 #include <stdlib.h>
 
 void free_sm_ag_if_rd_ind(sm_ag_if_rd_ind_t* d)
 {
   assert(d != NULL);
-  
+
   if(d->type == MAC_STATS_V0){
     free_mac_ind_data(&d->mac);
   } else if(d->type == RLC_STATS_V0){
@@ -31,12 +33,14 @@ void free_sm_ag_if_rd_ind(sm_ag_if_rd_ind_t* d)
     free_tc_ind_data(&d->tc);
   } else if(d->type == GTP_STATS_V0){
     free_gtp_ind_data(&d->gtp);
-  } else if(d->type == CCC_STATS_V6){  
+  } else if(d->type == CCC_STATS_V6){
     free_ccc_ind_data(&d->ccc);
   } else if(d->type == KPM_STATS_V3_0){
     free_kpm_ind_data(&d->kpm.ind);
   } else if(d->type == RAN_CTRL_STATS_V1_03 ){
     free_rc_ind_data(&d->rc.ind);
+  } else if(d->type == SRS_STATS_V0){
+    free_srs_ind_data(&d->srs);
   } else {
     assert(0!=0 && "Unforeseen case");
   }
@@ -78,6 +82,8 @@ sm_ag_if_rd_ind_t cp_sm_ag_if_rd_ind(sm_ag_if_rd_ind_t const* d)
       *tmp = cp_e2sm_rc_action_def(d->rc.act_def);
       ans.rc.act_def = tmp;
     }
+  } else if(ans.type == SRS_STATS_V0){
+    ans.srs = cp_srs_ind_data(&d->srs);
   } else {
     assert("Unknown type or not implemented");
   }

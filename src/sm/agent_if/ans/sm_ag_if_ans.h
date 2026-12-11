@@ -31,14 +31,15 @@ typedef enum {
 ////////////////////
 
 typedef enum{
-  MAC_AGENT_IF_CTRL_ANS_V0, 
-  RLC_AGENT_IF_CTRL_ANS_V0, 
-  PDCP_AGENT_IF_CTRL_ANS_V0, 
-  SLICE_AGENT_IF_CTRL_ANS_V0, 
+  MAC_AGENT_IF_CTRL_ANS_V0,
+  RLC_AGENT_IF_CTRL_ANS_V0,
+  PDCP_AGENT_IF_CTRL_ANS_V0,
+  SLICE_AGENT_IF_CTRL_ANS_V0,
   TC_AGENT_IF_CTRL_ANS_V0,
   GTP_AGENT_IF_CTRL_ANS_V0,
   RAN_CTRL_V1_3_AGENT_IF_CTRL_ANS_V0,
   CCC_AGENT_IF_CTRL_ANS_V0,
+  SRS_AGENT_IF_CTRL_ANS_V0,
 
   SM_AGENT_IF_CTRL_ANS_V0_END,
 } sm_ag_if_ans_ctrl_e;
@@ -80,12 +81,12 @@ typedef struct{
 
 
 typedef struct{
-  sm_ag_if_ans_e type; 
+  sm_ag_if_ans_e type;
   union{
     sm_ag_if_ans_ctrl_t ctrl_out;
     sm_ag_if_ans_subs_t subs_out;
   };
-} sm_ag_if_ans_t; 
+} sm_ag_if_ans_t;
 
 #endif
 

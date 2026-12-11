@@ -18,6 +18,7 @@
 #include "../../ccc_sm/ie/ccc_data_ie.h"
 #include "../../rc_sm/ie/rc_data_ie.h"
 #include "../../kpm_sm/kpm_data_ie_wrapper.h"
+#include "../../srs_sm/ie/srs_data_ie.h"
 
 #include "../write/subscribe_timer.h"
 
@@ -36,6 +37,7 @@ typedef enum{
   CCC_STATS_V6,
   KPM_STATS_V3_0, 
   RAN_CTRL_STATS_V1_03,
+  SRS_STATS_V0,
   SM_AGENT_IF_READ_V0_END,
 } sm_ag_if_rd_ind_e;
 
@@ -72,6 +74,7 @@ typedef struct{
     ccc_ind_data_t ccc;
     kpm_rd_ind_data_t kpm;
     rc_rd_ind_data_t rc;
+    srs_ind_data_t srs;
   };
 } sm_ag_if_rd_ind_t;
 
@@ -93,6 +96,7 @@ typedef enum{
   CCC_AGENT_IF_E2_SETUP_ANS_V0,
   KPM_V3_0_AGENT_IF_E2_SETUP_ANS_V0,
   RAN_CTRL_V1_3_AGENT_IF_E2_SETUP_ANS_V0,
+  SRS_AGENT_IF_E2_SETUP_ANS_V0,
   SM_AGENT_IF_E2_SETUP_ANS_V0_END,
 } sm_ag_if_rd_e2setup_e;
 
@@ -108,6 +112,7 @@ typedef struct{
     ccc_e2_setup_data_t ccc;
     kpm_e2_setup_t kpm;
     rc_e2_setup_t rc;
+    srs_e2_setup_data_t srs;
   };
 } sm_ag_if_rd_e2setup_t;
 
@@ -125,6 +130,7 @@ typedef enum{
   CCC_AGENT_IF_RIC_SERV_UPDATE_CTRL_ANS_V0,
   KPM_V3_0_AGENT_IF_RIC_SERV_UPDATE_CTRL_ANS_V0,
   RAN_CTRL_V1_3_AGENT_IF_RIC_SERV_UPDATE_CTRL_ANS_V0,
+  SRS_AGENT_IF_RIC_SERV_UPDATE_CTRL_ANS_V0,
 
   SM_AGENT_IF_RIC_SERV_UPDATE_CTRL_ANS_V0_END,
 } sm_ag_if_rd_rsu_e;
@@ -141,6 +147,7 @@ typedef struct{
     ccc_ric_service_update_t ccc;
     kpm_ric_service_update_t kpm;
     rc_ric_service_update_t rc;
+    srs_ric_service_update_t srs;
   };
 } sm_ag_if_rd_rsu_t;
 
