@@ -21,6 +21,7 @@
 #include "sm_kpm.h"
 #include "sm_rc.h"
 #include "sm_ccc.h"
+#include "sm_srs.h"
 #include <assert.h>
 #include <signal.h>
 #include <stdlib.h>
@@ -38,8 +39,8 @@ void init_read_ind_tbl(read_ind_fp (*read_ind_tbl)[SM_AGENT_IF_READ_V0_END])
   (*read_ind_tbl)[PDCP_STATS_V0] = read_pdcp_sm ;
   (*read_ind_tbl)[SLICE_STATS_V0] = read_slice_sm ;
   (*read_ind_tbl)[TC_STATS_V0] = read_tc_sm ;
-  (*read_ind_tbl)[GTP_STATS_V0] = read_gtp_sm ; 
-  (*read_ind_tbl)[KPM_STATS_V3_0] = read_kpm_sm ; 
+  (*read_ind_tbl)[GTP_STATS_V0] = read_gtp_sm ;
+  (*read_ind_tbl)[KPM_STATS_V3_0] = read_kpm_sm ;
   (*read_ind_tbl)[RAN_CTRL_STATS_V1_03] = read_rc_sm;
   (*read_ind_tbl)[CCC_STATS_V6] = read_ccc_sm;
 }
@@ -52,10 +53,11 @@ void init_read_setup_tbl(read_e2_setup_fp (*read_setup_tbl)[SM_AGENT_IF_E2_SETUP
   (*read_setup_tbl)[PDCP_AGENT_IF_E2_SETUP_ANS_V0] = read_pdcp_setup_sm ;
   (*read_setup_tbl)[SLICE_AGENT_IF_E2_SETUP_ANS_V0] = read_slice_setup_sm ;
   (*read_setup_tbl)[TC_AGENT_IF_E2_SETUP_ANS_V0] = read_tc_setup_sm ;
-  (*read_setup_tbl)[GTP_AGENT_IF_E2_SETUP_ANS_V0] = read_gtp_setup_sm ; 
-  (*read_setup_tbl)[KPM_V3_0_AGENT_IF_E2_SETUP_ANS_V0] = read_kpm_setup_sm ; 
+  (*read_setup_tbl)[GTP_AGENT_IF_E2_SETUP_ANS_V0] = read_gtp_setup_sm ;
+  (*read_setup_tbl)[KPM_V3_0_AGENT_IF_E2_SETUP_ANS_V0] = read_kpm_setup_sm;
   (*read_setup_tbl)[RAN_CTRL_V1_3_AGENT_IF_E2_SETUP_ANS_V0] = read_rc_setup_sm;
   (*read_setup_tbl)[CCC_AGENT_IF_E2_SETUP_ANS_V0] = read_ccc_setup_sm;
+  (*read_setup_tbl)[SRS_AGENT_IF_E2_SETUP_ANS_V0] = read_srs_setup_sm;
 }
 
 static
@@ -84,6 +86,7 @@ void init_write_subs(write_subs_fp (*write_subs_tbl)[SM_AGENT_IF_WRITE_SUBS_V0_E
   (*write_subs_tbl)[CCC_SUBS_V0] = NULL;
   (*write_subs_tbl)[KPM_SUBS_V3_0] = NULL;
   (*write_subs_tbl)[RAN_CTRL_SUBS_V1_03] = write_subs_rc_sm;
+  (*write_subs_tbl)[SRS_SUBS_V0] = write_subs_srs_sm;
 }
 
 static
@@ -98,6 +101,7 @@ void init_sm(void)
   init_slice_sm();
   init_tc_sm();
   init_ccc_sm();
+  init_srs_sm();
 }
 
 static

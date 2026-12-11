@@ -1,18 +1,19 @@
 # SPDX-License-Identifier: LicenseRef-CSSL-1.0
 
 #############################
-# E2 Agent test  
+# E2 Agent test
 #############################
 
-add_library(test_agent_obj OBJECT 
-  ../../../test/rnd/fill_rnd_data_gtp.c                  
-  ../../../test/rnd/fill_rnd_data_tc.c                  
-  ../../../test/rnd/fill_rnd_data_mac.c                  
-  ../../../test/rnd/fill_rnd_data_rlc.c                  
-  ../../../test/rnd/fill_rnd_data_pdcp.c                  
-  ../../../test/rnd/fill_rnd_data_kpm.c                  
-  ../../../test/rnd/fill_rnd_data_rc.c                  
-  ../../../test/rnd/fill_rnd_data_slice.c                  
+add_library(test_agent_obj OBJECT
+  ../../../test/rnd/fill_rnd_data_gtp.c
+  ../../../test/rnd/fill_rnd_data_srs.c
+  ../../../test/rnd/fill_rnd_data_tc.c
+  ../../../test/rnd/fill_rnd_data_mac.c
+  ../../../test/rnd/fill_rnd_data_rlc.c
+  ../../../test/rnd/fill_rnd_data_pdcp.c
+  ../../../test/rnd/fill_rnd_data_kpm.c
+  ../../../test/rnd/fill_rnd_data_rc.c
+  ../../../test/rnd/fill_rnd_data_slice.c
   ../../../test/rnd/fill_rnd_data_e2_setup_req.c
   ../../../src/util/time_now_us.c
   ../../../src/util/alg_ds/ds/assoc_container/assoc_ht_open_address.c
@@ -25,6 +26,7 @@ add_library(test_agent_obj OBJECT
   sm_slice.c
   sm_tc.c
   sm_ccc.c
+  sm_srs.c
   )
 
 target_compile_definitions(test_agent_obj PRIVATE ${E2AP_VERSION}  ${KPM_VERSION}  )
@@ -46,6 +48,7 @@ target_link_libraries(emu_agent_gnb
                       e2_agent
                       kpm_sm_static 
                       ${FlatCC} 
+                      srs_fapi
                       )
 
 target_compile_definitions(emu_agent_gnb PRIVATE TEST_AGENT_GNB 
@@ -76,6 +79,7 @@ target_link_libraries(emu_agent_gnb_cu
                         e2_agent
                         kpm_sm_static 
                         ${FlatCC}
+                        srs_fapi
                         )
 
 target_compile_definitions(emu_agent_gnb_cu PRIVATE TEST_AGENT_GNB_CU
@@ -106,6 +110,7 @@ target_link_libraries(emu_agent_gnb_du
                         e2_agent
                         kpm_sm_static 
                         ${FlatCC}
+                        srs_fapi
                         )
 
 target_compile_definitions(emu_agent_gnb_du PRIVATE TEST_AGENT_GNB_DU
@@ -135,6 +140,7 @@ target_link_libraries(emu_agent_enb
                         e2_agent
                         kpm_sm_static 
                         ${FlatCC}
+                        srs_fapi
                         )
 
 target_compile_definitions(emu_agent_enb PRIVATE TEST_AGENT_ENB
