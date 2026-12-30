@@ -119,6 +119,11 @@ void log_ric_indication(const srs_ind_msg_t *msg)
       const uint16_t num_ue_srs_ports = nr_srs_channel_iq_matrix.num_ue_srs_ports;
       const size_t num_prgs = nr_srs_channel_iq_matrix.num_prgs;
       const size_t num_ant = nr_srs_channel_iq_matrix.num_gnb_antenna_elements;
+#ifdef SRS_LOG
+      std::cout << "NUM UE SRS PORTS:" << num_ue_srs_ports << std::endl;
+      std::cout << "NUM GNB ANTENNAS:" << num_ant << std::endl;
+      std::cout << "NUM PRGS:" << num_prgs << std::endl;
+#endif
       std::vector<std::vector<std::vector<c16_t>>> srs_est_freq(
           num_ant,
           std::vector<std::vector<c16_t>>(num_ue_srs_ports, std::vector<c16_t>(num_prgs)));
@@ -150,7 +155,12 @@ static void sm_cb_srs(sm_ag_if_rd_t const *rd)
   if (true) {
     std::cout << "Received RIC indication message number: " << cnt_srs << std::endl;
     std::cout << "SRS ind_msg latency = " << (now - rd->ind.srs.msg.tstamp) << "μs" << std::endl;
+    if(rd->ind.srs.hdr.ev_trigger_cond_id == 2)
     log_ric_indication(&rd->ind.srs.msg);
+    else{
+      // TODO
+      std::cout << "Received RIC indication message couldn't be processed, reason: unsopported event trigger"<< std::endl;
+    }
   }
   cnt_srs++;
 }
